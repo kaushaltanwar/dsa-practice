@@ -1,4 +1,5 @@
 """Day 1. Run python practice.py after replacing each raise with your solution."""
+
 import unittest
 
 
@@ -29,9 +30,9 @@ class DayOne(unittest.TestCase):
         self.assertFalse(repeats([0, -1]))
 
     def test_letters(self):
-        self.assertTrue(same_letters('listen', 'silent'))
-        self.assertFalse(same_letters('abb', 'aab'))
-        self.assertTrue(same_letters('', ''))
+        self.assertTrue(same_letters("listen", "silent"))
+        self.assertFalse(same_letters("abb", "aab"))
+        self.assertTrue(same_letters("", ""))
 
     def test_pair(self):
         self.assertEqual(pair([3, 3], 6), (0, 1))
@@ -43,5 +44,5 @@ class DayOne(unittest.TestCase):
         self.assertEqual(shared([], [1]), set())
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

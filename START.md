@@ -10,4 +10,4 @@ Run `python practice.py DayOne.test_repeats` in this folder with Python 3. Repla
 
 **Interview drill** — Trace [7, 2, 7] on paper. Explain why a set saves time over comparing every pair and how much memory it uses. Then try solving it by sorting and explain the trade-off.
 
-OpenAI Codex prepared the practice plan, tracker, prompts and tests. This is a study kit with no completed submissions or account synchronization.
+OpenAI Codex prepared the practice plan, tracker, prompts and tests. This is a study kit with AI reference examples and no account synchronization.
