@@ -1,0 +1,80 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>100 problems · Kaushal's practice log</title>
+<style>
+body{background:#f4f4ed;color:#162f29;font:16px/1.5 system-ui;max-width:840px;margin:auto;padding:5vw}header{background:#123c34;color:white;padding:32px;border-radius:22px}small{letter-spacing:2px;color:#c7f681}h1{font-size:clamp(28px,5vw,48px);margin:10px 0;letter-spacing:-1px}progress{width:100%;accent-color:#a5db67}select,button,textarea{font:inherit;color:inherit;border:1px solid #aabbb3;border-radius:9px;padding:9px;background:white}button,select{cursor:pointer}nav,section{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:20px 0}article{background:white;padding:20px;border-radius:15px;margin:12px 0}section{margin:0 0 10px}a{color:#12604e;font-weight:650;flex:1;min-width:180px}textarea{width:100%;box-sizing:border-box}button:hover{background:#ceefad}footer{font-size:14px}#msg{color:#982d09}
+</style>
+<header><small>KAUSHAL TANWAR / DSA PRACTICE</small><h1>30 days of problem solving</h1><div id=count></div><progress max=100 value=0></progress></header>
+<nav><button id=prev aria-label="Previous day">←</button><select id=day aria-label="Practice day"></select><button id=next aria-label="Next day">→</button><button id=review>Review queue</button></nav>
+<h2 id=topic></h2><p id=hint></p><main></main>
+<nav><button id=save>Export progress</button><button id=restore>Import progress</button><input hidden type=file accept=".json" id=file></nav><p id=msg role=status></p>
+<footer>Progress stays in this browser when local storage is available. Export a backup before moving the file. Import merges matching entries. Links open LeetCode online. This log does not sync with your account. Plan and tracker created with OpenAI Codex.</footer>
+<script>
+const plan=`Hash sets|contains-duplicate valid-anagram two-sum intersection-of-two-arrays
+Frequency maps|ransom-note first-unique-character-in-a-string majority-element group-anagrams
+Array scans|running-sum-of-1d-array find-pivot-index missing-number move-zeroes
+Prefix sums|range-sum-query-immutable product-of-array-except-self subarray-sum-equals-k contiguous-array
+Sorting|merge-sorted-array squares-of-a-sorted-array sort-colors top-k-frequent-elements
+Two pointers|reverse-string valid-palindrome two-sum-ii-input-array-is-sorted
+Pointer decisions|remove-duplicates-from-sorted-array container-with-most-water 3sum
+Fixed windows|maximum-average-subarray-i maximum-number-of-vowels-in-a-substring-of-given-length permutation-in-string
+Variable windows|best-time-to-buy-and-sell-stock minimum-size-subarray-sum longest-substring-without-repeating-characters
+Window counts|fruit-into-baskets max-consecutive-ones-iii longest-repeating-character-replacement
+Binary search|binary-search search-insert-position sqrtx
+Search boundaries|first-bad-version find-first-and-last-position-of-element-in-sorted-array search-a-2d-matrix
+Search by condition|find-minimum-in-rotated-sorted-array search-in-rotated-sorted-array koko-eating-bananas
+Linked lists|reverse-linked-list middle-of-the-linked-list merge-two-sorted-lists
+Fast and slow pointers|linked-list-cycle palindrome-linked-list remove-nth-node-from-end-of-list
+Stacks|valid-parentheses baseball-game backspace-string-compare min-stack
+Stack patterns|next-greater-element-i daily-temperatures evaluate-reverse-polish-notation simplify-path
+Queues|implement-queue-using-stacks implement-stack-using-queues number-of-recent-calls time-needed-to-buy-tickets
+Tree recursion|maximum-depth-of-binary-tree same-tree invert-binary-tree balanced-binary-tree
+Tree traversal|binary-tree-level-order-traversal binary-tree-right-side-view validate-binary-search-tree kth-smallest-element-in-a-bst
+Graph traversal|find-if-path-exists-in-graph find-the-town-judge keys-and-rooms
+Grid traversal|flood-fill number-of-islands max-area-of-island
+Graph distances|rotting-oranges 01-matrix course-schedule
+Backtracking|subsets combinations permutations
+Choice trees|letter-combinations-of-a-phone-number combination-sum generate-parentheses
+Dynamic programming|climbing-stairs min-cost-climbing-stairs n-th-tribonacci-number
+State transitions|house-robber house-robber-ii delete-and-earn
+Sequence problems|maximum-subarray longest-increasing-subsequence coin-change
+Greedy choices|assign-cookies jump-game can-place-flowers
+Mock interview|merge-intervals non-overlapping-intervals partition-labels`.split('\n').map(row=>{let [name,s]=row.split('|');return [name,s.split(' ')]})
+const $=id=>document.getElementById(id), keys=plan.flatMap(p=>p[1]), day=$('day'), states=['Planned','Attempted','Review','Solved'], key='kt-dsa-v1'
+let log={},queue=false
+function merge(obj){for(const k of keys)if(states.includes(obj?.[k]?.state)&&typeof obj[k].note==='string')log[k]={state:obj[k].state,note:obj[k].note}}
+try{merge(JSON.parse(localStorage.getItem(key)))}catch{$('msg').textContent='Use Export to keep your work.'}
+plan.forEach(([name],i)=>day.add(new Option('Day '+(i+1),i)))
+function totals(){
+const n=keys.filter(k=>log[k]?.state==='Solved').length
+$('count').textContent=n+' / 100 solved in this plan'
+document.querySelector('progress').value=n
+}
+function persist(){totals();try{localStorage.setItem(key,JSON.stringify(log))}catch{$('msg').textContent='Storage unavailable. Export before closing.'}}
+function show(){
+totals()
+let [name,list]=plan[+day.value]
+$('topic').textContent=queue?'Review queue':name
+$('review').textContent=queue?'Back to plan':'Review queue'
+if(queue)list=keys.filter(k=>['Review','Attempted'].includes(log[k]?.state))
+$('hint').textContent=queue?(list.length?'Try again without notes. Explain the time and space cost.':'Attempted and Review problems appear here.'):'Start with the first problem. Spend 20 minutes before using a hint. Treat the remaining problems as stretch goals.'
+let main=document.querySelector('main');main.replaceChildren()
+for(const k of list){
+let card=document.createElement('article')
+card.innerHTML='<section><a target="_blank" rel="noopener"></a><select></select></section><textarea rows="2" placeholder="What worked? Write an edge case and complexity."></textarea>'
+let a=card.querySelector('a'),s=card.querySelector('select'),t=card.querySelector('textarea')
+a.href='https://leetcode.com/problems/'+k+'/'
+a.textContent=k.split('-').map(w=>w[0].toUpperCase()+w.slice(1)).join(' ')+' ↗'
+states.forEach(v=>s.add(new Option(v,v)))
+s.value=log[k]?.state||states[0];t.value=log[k]?.note||''
+s.ariaLabel='Status '+k;t.ariaLabel='Notes '+k
+t.oninput=()=>{log[k]={state:s.value,note:t.value};persist()}
+s.onchange=()=>{t.oninput();if(queue)show()}
+main.append(card)
+}}
+day.onchange=()=>{queue=false;show()}
+for(const [id,d] of [['prev',-1],['next',1]])$(id).onclick=()=>{day.selectedIndex=(+day.value+d+30)%30;day.onchange()}
+$('review').onclick=()=>{queue=!queue;show()}
+$('save').onclick=()=>{let a=document.createElement('a');a.download='practice.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(log)]));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('restore').onclick=()=>$('file').click()
+$('file').onchange=async e=>{try{merge(JSON.parse(await e.target.files[0].text()));persist();show()}catch{$('msg').textContent='Choose a valid JSON backup.'}}
+show()
+</script></html>
